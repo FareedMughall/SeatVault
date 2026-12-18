@@ -1,0 +1,635 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public marketplace member profile without PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "verifiedLevel": {
+          "type": "string",
+          "enum": ["standard", "id_verified", "pro_merchant"]
+        },
+        "ratingAvg": {
+          "type": "number"
+        },
+        "ratingCount": {
+          "type": "number"
+        },
+        "completedTrades": {
+          "type": "number"
+        },
+        "region": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "preferredLang": {
+          "type": "string",
+          "enum": ["en", "es", "fr", "de", "ja", "ar"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "photoURL",
+        "verifiedLevel",
+        "ratingAvg",
+        "ratingCount",
+        "completedTrades",
+        "region",
+        "preferredLang",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated private PII and payout metadata accessible only to the account owner.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "payoutRegion": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "kycStatus": {
+          "type": "string",
+          "enum": ["unverified", "verified"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "payoutRegion", "kycStatus", "updatedAt"]
+    },
+    "Listing": {
+      "title": "Listing",
+      "description": "An AI tool subscription slot available to buy, sell, or claim for free.",
+      "type": "object",
+      "properties": {
+        "sellerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sellerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sellerVerified": {
+          "type": "boolean"
+        },
+        "sellerRating": {
+          "type": "number"
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["Claude", "ChatGPT", "Midjourney", "Cursor", "Perplexity", "Runway", "ElevenLabs", "Gemini"]
+        },
+        "planName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Reasoning & Chat", "Coding & IDE", "Image & Video", "Audio & Voice", "Research"]
+        },
+        "listingType": {
+          "type": "string",
+          "enum": ["sell", "free_gift"]
+        },
+        "priceUsd": {
+          "type": "number"
+        },
+        "retailPriceUsd": {
+          "type": "number"
+        },
+        "billingCycleDays": {
+          "type": "number"
+        },
+        "slotsTotal": {
+          "type": "number"
+        },
+        "slotsAvailable": {
+          "type": "number"
+        },
+        "rotationIntervalHours": {
+          "type": "number"
+        },
+        "escrowProtected": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "region": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused", "sold_out"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sellerId",
+        "sellerName",
+        "sellerVerified",
+        "sellerRating",
+        "platform",
+        "planName",
+        "category",
+        "listingType",
+        "priceUsd",
+        "retailPriceUsd",
+        "billingCycleDays",
+        "slotsTotal",
+        "slotsAvailable",
+        "rotationIntervalHours",
+        "escrowProtected",
+        "description",
+        "region",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EscrowOrder": {
+      "title": "EscrowOrder",
+      "description": "An escrow-protected subscription slot order or free slot claim between buyer and seller.",
+      "type": "object",
+      "properties": {
+        "listingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "planName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "listingType": {
+          "type": "string",
+          "enum": ["sell", "free_gift"]
+        },
+        "buyerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "buyerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sellerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sellerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "amountUsd": {
+          "type": "number"
+        },
+        "escrowFeeUsd": {
+          "type": "number"
+        },
+        "escrowStatus": {
+          "type": "string",
+          "enum": ["held_in_escrow", "active_sharing", "released", "disputed", "refunded"]
+        },
+        "credentialTokenMask": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64
+        },
+        "rotationCount": {
+          "type": "number"
+        },
+        "periodDays": {
+          "type": "number"
+        },
+        "ratedByBuyer": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "listingId",
+        "platform",
+        "planName",
+        "listingType",
+        "buyerId",
+        "buyerName",
+        "sellerId",
+        "sellerName",
+        "amountUsd",
+        "escrowFeeUsd",
+        "escrowStatus",
+        "credentialTokenMask",
+        "rotationCount",
+        "periodDays",
+        "ratedByBuyer",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct messaging thread between a buyer and seller regarding a listing.",
+      "type": "object",
+      "properties": {
+        "listingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "listingTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "buyerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "buyerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sellerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sellerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "listingId",
+        "listingTitle",
+        "platform",
+        "buyerId",
+        "buyerName",
+        "sellerId",
+        "sellerName",
+        "lastMessagePreview",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a buyer-seller conversation.",
+      "type": "object",
+      "properties": {
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["senderId", "senderName", "body", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified member rating tied to a completed escrow order.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reviewerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reviewerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "targetUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "rating": {
+          "type": "number"
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "reviewerId",
+        "reviewerName",
+        "targetUserId",
+        "platform",
+        "rating",
+        "comment",
+        "createdAt"
+      ]
+    },
+    "PriceAlert": {
+      "title": "PriceAlert",
+      "description": "User price-tracking alert for specific AI subscription platforms.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["Claude", "ChatGPT", "Midjourney", "Cursor", "Perplexity", "Runway", "ElevenLabs", "Gemini"]
+        },
+        "targetMaxPriceUsd": {
+          "type": "number"
+        },
+        "includeFreeOnly": {
+          "type": "boolean"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "platform",
+        "targetMaxPriceUsd",
+        "includeFreeOnly",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ForumPost": {
+      "title": "ForumPost",
+      "description": "Community forum discussion thread.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "authorVerified": {
+          "type": "boolean"
+        },
+        "topic": {
+          "type": "string",
+          "enum": ["Price Drops", "Security & Escrow", "Free Slot Drops", "Platform Tips", "Feature Requests"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 140
+        },
+        "body": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "upvotes": {
+          "type": "number"
+        },
+        "replyCount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "archived"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "authorVerified",
+        "topic",
+        "title",
+        "body",
+        "upvotes",
+        "replyCount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ForumReply": {
+      "title": "ForumReply",
+      "description": "Reply to a community forum discussion thread.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "authorVerified": {
+          "type": "boolean"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["authorId", "authorName", "authorVerified", "body", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public member profiles with ratings and verified badge level (no PII)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Private member PII isolated strictly to the account owner."
+    },
+    "/listings/{listingId}": {
+      "schema": { "$ref": "#/entities/Listing" },
+      "description": "Marketplace AI subscription slot listings (buy, sell, or free gift)."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/EscrowOrder" },
+      "description": "Escrow-protected orders and active sharing periods between buyers and sellers."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Buyer-seller messaging threads scoped to participants."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside a buyer-seller conversation."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Verified buyer reviews linked to escrow orders."
+    },
+    "/priceAlerts/{alertId}": {
+      "schema": { "$ref": "#/entities/PriceAlert" },
+      "description": "Private price-tracking alerts per user."
+    },
+    "/forumPosts/{postId}": {
+      "schema": { "$ref": "#/entities/ForumPost" },
+      "description": "Community forum discussions."
+    },
+    "/forumPosts/{postId}/replies/{replyId}": {
+      "schema": { "$ref": "#/entities/ForumReply" },
+      "description": "Replies on community forum discussions."
+    }
+  }
+}

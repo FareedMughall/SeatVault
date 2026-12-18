@@ -1,0 +1,621 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default Deny All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Primitives
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAuth() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPlatform(p) {
+      return p in ['Claude', 'ChatGPT', 'Midjourney', 'Cursor', 'Perplexity', 'Runway', 'ElevenLabs', 'Gemini'];
+    }
+
+    function isValidCategory(c) {
+      return c in ['Reasoning & Chat', 'Coding & IDE', 'Image & Video', 'Audio & Voice', 'Research'];
+    }
+
+    function isValidLang(l) {
+      return l in ['en', 'es', 'fr', 'de', 'ja', 'ar'];
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // =========================================================================
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'photoURL', 'verifiedLevel', 'ratingAvg',
+          'ratingCount', 'completedTrades', 'region', 'preferredLang', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'photoURL', 'verifiedLevel', 'ratingAvg',
+          'ratingCount', 'completedTrades', 'region', 'preferredLang', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.verifiedLevel in ['standard', 'id_verified', 'pro_merchant']
+        && data.ratingAvg is number && data.ratingAvg >= 0 && data.ratingAvg <= 5
+        && data.ratingCount is number && data.ratingCount >= 0 && data.ratingCount <= 100000
+        && data.completedTrades is number && data.completedTrades >= 0 && data.completedTrades <= 100000
+        && data.region is string && data.region.size() >= 2 && data.region.size() <= 40
+        && isValidLang(data.preferredLang)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.keys().hasAll(['email', 'payoutRegion', 'kycStatus', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'payoutRegion', 'kycStatus', 'updatedAt'])
+        && data.email is string && data.email.size() <= 160
+        && data.payoutRegion is string && data.payoutRegion.size() >= 2 && data.payoutRegion.size() <= 40
+        && data.kycStatus in ['unverified', 'verified']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidListing(data) {
+      return data.keys().hasAll([
+          'sellerId', 'sellerName', 'sellerVerified', 'sellerRating', 'platform', 'planName',
+          'category', 'listingType', 'priceUsd', 'retailPriceUsd', 'billingCycleDays',
+          'slotsTotal', 'slotsAvailable', 'rotationIntervalHours', 'escrowProtected',
+          'description', 'region', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sellerId', 'sellerName', 'sellerVerified', 'sellerRating', 'platform', 'planName',
+          'category', 'listingType', 'priceUsd', 'retailPriceUsd', 'billingCycleDays',
+          'slotsTotal', 'slotsAvailable', 'rotationIntervalHours', 'escrowProtected',
+          'description', 'region', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.sellerId)
+        && data.sellerName is string && data.sellerName.size() >= 1 && data.sellerName.size() <= 80
+        && data.sellerVerified is bool
+        && data.sellerRating is number && data.sellerRating >= 0 && data.sellerRating <= 5
+        && isValidPlatform(data.platform)
+        && data.planName is string && data.planName.size() >= 2 && data.planName.size() <= 80
+        && isValidCategory(data.category)
+        && data.listingType in ['sell', 'free_gift']
+        && data.priceUsd is number && data.priceUsd >= 0 && data.priceUsd <= 500
+        && (data.listingType != 'free_gift' || data.priceUsd == 0)
+        && data.retailPriceUsd is number && data.retailPriceUsd >= 1 && data.retailPriceUsd <= 1000
+        && data.billingCycleDays is number && data.billingCycleDays >= 7 && data.billingCycleDays <= 365
+        && data.slotsTotal is number && data.slotsTotal >= 1 && data.slotsTotal <= 20
+        && data.slotsAvailable is number && data.slotsAvailable >= 0 && data.slotsAvailable <= data.slotsTotal
+        && data.rotationIntervalHours is number && data.rotationIntervalHours >= 6 && data.rotationIntervalHours <= 720
+        && data.escrowProtected is bool
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 600
+        && data.region is string && data.region.size() >= 2 && data.region.size() <= 40
+        && data.status in ['active', 'paused', 'sold_out']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEscrowOrder(data) {
+      return data.keys().hasAll([
+          'listingId', 'platform', 'planName', 'listingType', 'buyerId', 'buyerName',
+          'sellerId', 'sellerName', 'amountUsd', 'escrowFeeUsd', 'escrowStatus',
+          'credentialTokenMask', 'rotationCount', 'periodDays', 'ratedByBuyer',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'listingId', 'platform', 'planName', 'listingType', 'buyerId', 'buyerName',
+          'sellerId', 'sellerName', 'amountUsd', 'escrowFeeUsd', 'escrowStatus',
+          'credentialTokenMask', 'rotationCount', 'periodDays', 'ratedByBuyer',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.listingId)
+        && data.platform is string && data.platform.size() >= 2 && data.platform.size() <= 40
+        && data.planName is string && data.planName.size() >= 2 && data.planName.size() <= 80
+        && data.listingType in ['sell', 'free_gift']
+        && isValidId(data.buyerId)
+        && data.buyerName is string && data.buyerName.size() >= 1 && data.buyerName.size() <= 80
+        && isValidId(data.sellerId)
+        && data.sellerName is string && data.sellerName.size() >= 1 && data.sellerName.size() <= 80
+        && data.amountUsd is number && data.amountUsd >= 0 && data.amountUsd <= 500
+        && data.escrowFeeUsd is number && data.escrowFeeUsd >= 0 && data.escrowFeeUsd <= 50
+        && data.escrowStatus in ['held_in_escrow', 'active_sharing', 'released', 'disputed', 'refunded']
+        && data.credentialTokenMask is string && data.credentialTokenMask.size() >= 4 && data.credentialTokenMask.size() <= 64
+        && data.rotationCount is number && data.rotationCount >= 0 && data.rotationCount <= 1000
+        && data.periodDays is number && data.periodDays >= 7 && data.periodDays <= 365
+        && data.ratedByBuyer is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll([
+          'listingId', 'listingTitle', 'platform', 'buyerId', 'buyerName',
+          'sellerId', 'sellerName', 'lastMessagePreview', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'listingId', 'listingTitle', 'platform', 'buyerId', 'buyerName',
+          'sellerId', 'sellerName', 'lastMessagePreview', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.listingId)
+        && data.listingTitle is string && data.listingTitle.size() >= 2 && data.listingTitle.size() <= 100
+        && data.platform is string && data.platform.size() >= 2 && data.platform.size() <= 40
+        && isValidId(data.buyerId)
+        && data.buyerName is string && data.buyerName.size() >= 1 && data.buyerName.size() <= 80
+        && isValidId(data.sellerId)
+        && data.sellerName is string && data.sellerName.size() >= 1 && data.sellerName.size() <= 80
+        && data.lastMessagePreview is string && data.lastMessagePreview.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['senderId', 'senderName', 'body', 'createdAt'])
+        && data.keys().hasOnly(['senderId', 'senderName', 'body', 'createdAt'])
+        && isValidId(data.senderId)
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 1000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+          'orderId', 'reviewerId', 'reviewerName', 'targetUserId', 'platform',
+          'rating', 'comment', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'reviewerId', 'reviewerName', 'targetUserId', 'platform',
+          'rating', 'comment', 'createdAt'
+        ])
+        && isValidId(data.orderId)
+        && isValidId(data.reviewerId)
+        && data.reviewerName is string && data.reviewerName.size() >= 1 && data.reviewerName.size() <= 80
+        && isValidId(data.targetUserId)
+        && data.platform is string && data.platform.size() >= 2 && data.platform.size() <= 40
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.comment is string && data.comment.size() >= 3 && data.comment.size() <= 500
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPriceAlert(data) {
+      return data.keys().hasAll([
+          'userId', 'platform', 'targetMaxPriceUsd', 'includeFreeOnly', 'active',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'platform', 'targetMaxPriceUsd', 'includeFreeOnly', 'active',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && isValidPlatform(data.platform)
+        && data.targetMaxPriceUsd is number && data.targetMaxPriceUsd >= 0 && data.targetMaxPriceUsd <= 500
+        && data.includeFreeOnly is bool
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidForumPost(data) {
+      return data.keys().hasAll([
+          'authorId', 'authorName', 'authorVerified', 'topic', 'title',
+          'body', 'upvotes', 'replyCount', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId', 'authorName', 'authorVerified', 'topic', 'title',
+          'body', 'upvotes', 'replyCount', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.authorVerified is bool
+        && data.topic in ['Price Drops', 'Security & Escrow', 'Free Slot Drops', 'Platform Tips', 'Feature Requests']
+        && data.title is string && data.title.size() >= 5 && data.title.size() <= 140
+        && data.body is string && data.body.size() >= 10 && data.body.size() <= 2000
+        && data.upvotes is number && data.upvotes >= 0 && data.upvotes <= 1000000
+        && data.replyCount is number && data.replyCount >= 0 && data.replyCount <= 100000
+        && data.status in ['published', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidForumReply(data) {
+      return data.keys().hasAll(['authorId', 'authorName', 'authorVerified', 'body', 'createdAt'])
+        && data.keys().hasOnly(['authorId', 'authorName', 'authorVerified', 'body', 'createdAt'])
+        && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && data.authorVerified is bool
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 1000
+        && data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // 1. Users (Public Profile + Isolated Private PII Subcollection)
+    // =========================================================================
+    match /users/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedAuth()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().verifiedLevel == 'standard'
+        && incoming().ratingAvg == 5.0
+        && incoming().ratingCount == 0
+        && incoming().completedTrades == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedAuth()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Owner updates preferences or completes ID verification
+          (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'region', 'preferredLang', 'verifiedLevel', 'updatedAt'])
+            && incoming().verifiedLevel in ['standard', 'id_verified']
+            && incoming().ratingAvg == existing().ratingAvg
+            && incoming().ratingCount == existing().ratingCount
+            && incoming().completedTrades == existing().completedTrades
+          )
+          // Action 2: Authenticated user records completed trade / rating increment
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['ratingAvg', 'ratingCount', 'completedTrades', 'updatedAt'])
+            && incoming().ratingCount >= existing().ratingCount
+            && incoming().ratingCount <= existing().ratingCount + 1
+            && incoming().completedTrades >= existing().completedTrades
+            && incoming().completedTrades <= existing().completedTrades + 1
+          )
+        );
+
+      allow delete: if false;
+
+      // Strict PII Isolation
+      match /private/{docId} {
+        allow get: if isOwner(userId) && isValidId(userId) && docId == 'info';
+        allow list: if false;
+        allow create: if isVerifiedAuth()
+          && isOwner(userId)
+          && isValidId(userId)
+          && docId == 'info'
+          && isValidUserPrivateInfo(incoming())
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedAuth()
+          && isOwner(userId)
+          && isValidId(userId)
+          && docId == 'info'
+          && isValidUserPrivateInfo(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'payoutRegion', 'kycStatus', 'updatedAt'])
+          && incoming().updatedAt == request.time;
+        allow delete: if false;
+      }
+    }
+
+    // =========================================================================
+    // 2. Marketplace Listings (Buy, Sell, or Gift for Free)
+    // =========================================================================
+    match /listings/{listingId} {
+      allow get: if isValidId(listingId);
+      allow list: if resource.data.status in ['active', 'sold_out']
+        || (isSignedIn() && resource.data.sellerId == request.auth.uid);
+
+      allow create: if isVerifiedAuth()
+        && isValidId(listingId)
+        && isValidListing(incoming())
+        && incoming().sellerId == request.auth.uid
+        && incoming().status == 'active'
+        && incoming().slotsAvailable == incoming().slotsTotal
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedAuth()
+        && isValidId(listingId)
+        && isValidListing(incoming())
+        && incoming().sellerId == existing().sellerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Seller edits listing details or pauses/resumes
+          (
+            existing().sellerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'planName', 'priceUsd', 'listingType', 'slotsAvailable',
+              'rotationIntervalHours', 'description', 'status', 'updatedAt'
+            ])
+          )
+          // Action 2: Buyer reserves a slot (decrements slotsAvailable by 1)
+          || (
+            existing().sellerId != request.auth.uid
+            && existing().status == 'active'
+            && existing().slotsAvailable > 0
+            && incoming().diff(existing()).affectedKeys().hasOnly(['slotsAvailable', 'status', 'updatedAt'])
+            && incoming().slotsAvailable == existing().slotsAvailable - 1
+            && (
+              (incoming().slotsAvailable == 0 && incoming().status == 'sold_out')
+              || (incoming().slotsAvailable > 0 && incoming().status == 'active')
+            )
+          )
+        );
+
+      allow delete: if isVerifiedAuth()
+        && isValidId(listingId)
+        && existing().sellerId == request.auth.uid;
+    }
+
+    // =========================================================================
+    // 3. Escrow Orders & Active Sharing Periods
+    // =========================================================================
+    match /orders/{orderId} {
+      allow get: if isSignedIn()
+        && isValidId(orderId)
+        && (existing().buyerId == request.auth.uid || existing().sellerId == request.auth.uid);
+
+      allow list: if isSignedIn()
+        && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid);
+
+      allow create: if isVerifiedAuth()
+        && isValidId(orderId)
+        && isValidEscrowOrder(incoming())
+        && incoming().buyerId == request.auth.uid
+        && incoming().rotationCount == 1
+        && incoming().ratedByBuyer == false
+        && incoming().escrowStatus in ['held_in_escrow', 'active_sharing']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/listings/$(incoming().listingId))
+        && get(/databases/$(database)/documents/listings/$(incoming().listingId)).data.sellerId == incoming().sellerId;
+
+      allow update: if isVerifiedAuth()
+        && isValidId(orderId)
+        && isValidEscrowOrder(incoming())
+        && incoming().listingId == existing().listingId
+        && incoming().buyerId == existing().buyerId
+        && incoming().sellerId == existing().sellerId
+        && incoming().amountUsd == existing().amountUsd
+        && incoming().escrowFeeUsd == existing().escrowFeeUsd
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Seller rotates credentials or activates sharing (non-terminal only)
+          (
+            existing().sellerId == request.auth.uid
+            && existing().escrowStatus in ['held_in_escrow', 'active_sharing']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['credentialTokenMask', 'rotationCount', 'escrowStatus', 'updatedAt'])
+            && incoming().escrowStatus == 'active_sharing'
+            && incoming().rotationCount >= existing().rotationCount
+            && incoming().rotationCount <= existing().rotationCount + 1
+          )
+          // Action 2: Buyer releases escrow funds (locks into terminal 'released')
+          || (
+            existing().buyerId == request.auth.uid
+            && existing().escrowStatus in ['held_in_escrow', 'active_sharing']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['escrowStatus', 'updatedAt'])
+            && incoming().escrowStatus == 'released'
+          )
+          // Action 3: Buyer opens dispute (non-terminal only)
+          || (
+            existing().buyerId == request.auth.uid
+            && existing().escrowStatus in ['held_in_escrow', 'active_sharing']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['escrowStatus', 'updatedAt'])
+            && incoming().escrowStatus == 'disputed'
+          )
+          // Action 4: Seller refunds disputed order (locks into terminal 'refunded')
+          || (
+            existing().sellerId == request.auth.uid
+            && existing().escrowStatus == 'disputed'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['escrowStatus', 'updatedAt'])
+            && incoming().escrowStatus == 'refunded'
+          )
+          // Action 5: Buyer marks order as rated once
+          || (
+            existing().buyerId == request.auth.uid
+            && existing().ratedByBuyer == false
+            && existing().escrowStatus in ['active_sharing', 'released']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['ratedByBuyer', 'updatedAt'])
+            && incoming().ratedByBuyer == true
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 4. Buyer-Seller Conversations & Messages (Master Gate Subcollection)
+    // =========================================================================
+    match /conversations/{conversationId} {
+      allow get: if isSignedIn()
+        && isValidId(conversationId)
+        && (existing().buyerId == request.auth.uid || existing().sellerId == request.auth.uid);
+
+      allow list: if isSignedIn()
+        && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid);
+
+      allow create: if isVerifiedAuth()
+        && isValidId(conversationId)
+        && isValidConversation(incoming())
+        && (incoming().buyerId == request.auth.uid || incoming().sellerId == request.auth.uid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/listings/$(incoming().listingId));
+
+      allow update: if isVerifiedAuth()
+        && isValidId(conversationId)
+        && isValidConversation(incoming())
+        && (existing().buyerId == request.auth.uid || existing().sellerId == request.auth.uid)
+        && incoming().listingId == existing().listingId
+        && incoming().buyerId == existing().buyerId
+        && incoming().sellerId == existing().sellerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['lastMessagePreview', 'updatedAt']);
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn()
+          && isValidId(conversationId)
+          && isValidId(messageId)
+          && (
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data.buyerId == request.auth.uid
+            || get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerId == request.auth.uid
+          );
+
+        allow list: if isSignedIn()
+          && isValidId(conversationId)
+          && (
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data.buyerId == request.auth.uid
+            || get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerId == request.auth.uid
+          );
+
+        allow create: if isVerifiedAuth()
+          && isValidId(conversationId)
+          && isValidId(messageId)
+          && isValidChatMessage(incoming())
+          && incoming().senderId == request.auth.uid
+          && incoming().createdAt == request.time
+          && (
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data.buyerId == request.auth.uid
+            || get(/databases/$(database)/documents/conversations/$(conversationId)).data.sellerId == request.auth.uid
+          );
+
+        allow update, delete: if false;
+      }
+    }
+
+    // =========================================================================
+    // 5. Verified Member Reviews
+    // =========================================================================
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if resource.data.rating >= 1 && resource.data.rating <= 5;
+
+      allow create: if isVerifiedAuth()
+        && isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().reviewerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/orders/$(incoming().orderId))
+        && get(/databases/$(database)/documents/orders/$(incoming().orderId)).data.buyerId == request.auth.uid
+        && get(/databases/$(database)/documents/orders/$(incoming().orderId)).data.sellerId == incoming().targetUserId;
+
+      allow update, delete: if false;
+    }
+
+    // =========================================================================
+    // 6. Private Price Tracking Alerts
+    // =========================================================================
+    match /priceAlerts/{alertId} {
+      allow get: if isSignedIn()
+        && isValidId(alertId)
+        && existing().userId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && resource.data.userId == request.auth.uid;
+
+      allow create: if isVerifiedAuth()
+        && isValidId(alertId)
+        && isValidPriceAlert(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedAuth()
+        && isValidId(alertId)
+        && isValidPriceAlert(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['targetMaxPriceUsd', 'includeFreeOnly', 'active', 'updatedAt']);
+
+      allow delete: if isVerifiedAuth()
+        && isValidId(alertId)
+        && existing().userId == request.auth.uid;
+    }
+
+    // =========================================================================
+    // 7. Community Forum Posts & Replies
+    // =========================================================================
+    match /forumPosts/{postId} {
+      allow get: if isValidId(postId);
+      allow list: if resource.data.status == 'published';
+
+      allow create: if isVerifiedAuth()
+        && isValidId(postId)
+        && isValidForumPost(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().upvotes == 1
+        && incoming().replyCount == 0
+        && incoming().status == 'published'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedAuth()
+        && isValidId(postId)
+        && isValidForumPost(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Author edits post or archives it
+          (
+            existing().authorId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'topic', 'status', 'updatedAt'])
+          )
+          // Action 2: Signed-in member upvotes or increments replyCount
+          || (
+            existing().status == 'published'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['upvotes', 'replyCount', 'updatedAt'])
+            && incoming().upvotes >= existing().upvotes
+            && incoming().upvotes <= existing().upvotes + 1
+            && incoming().replyCount >= existing().replyCount
+            && incoming().replyCount <= existing().replyCount + 1
+          )
+        );
+
+      allow delete: if isVerifiedAuth()
+        && isValidId(postId)
+        && existing().authorId == request.auth.uid;
+
+      match /replies/{replyId} {
+        allow get: if isValidId(postId) && isValidId(replyId);
+        allow list: if isValidId(postId)
+          && get(/databases/$(database)/documents/forumPosts/$(postId)).data.status == 'published';
+
+        allow create: if isVerifiedAuth()
+          && isValidId(postId)
+          && isValidId(replyId)
+          && isValidForumReply(incoming())
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && get(/databases/$(database)/documents/forumPosts/$(postId)).data.status == 'published';
+
+        allow update, delete: if false;
+      }
+    }
+  }
+}

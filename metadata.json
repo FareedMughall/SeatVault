@@ -1,0 +1,8 @@
+{
+  "name": "SeatVault",
+  "description": "Global escrow-protected marketplace to buy, sell, or gift unused AI tool subscription slots with automated credential rotation, verified badges, messaging, price alerts, and analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
