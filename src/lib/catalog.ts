@@ -1,7 +1,7 @@
 import { Listing, PlatformCategory, PlatformName } from '../types/marketplace';
 
 export const HERO_VISUAL_URL =
-  '/src/assets/images/hero_vault_showcase_1797596380996.jpg';
+  '/images/hero_vault_showcase_1797596380996.jpg';
 
 export const PLATFORM_MEDIA: Record<
   PlatformName,
@@ -14,56 +14,56 @@ export const PLATFORM_MEDIA: Record<
   }
 > = {
   Claude: {
-    imageUrl: '/src/assets/images/card_claude_workspace_1797596382563.jpg',
+    imageUrl: '/images/card_claude_workspace_1797596382563.jpg',
     category: 'Reasoning & Chat',
     defaultRetailUsd: 100,
     accentHex: '#D97706',
     tagline: 'Extended thinking, artifacts, and high-context coding',
   },
   ChatGPT: {
-    imageUrl: '/src/assets/images/card_chatgpt_studio_1797596380287.jpg',
+    imageUrl: '/images/card_chatgpt_studio_1797596380287.jpg',
     category: 'Reasoning & Chat',
     defaultRetailUsd: 30,
     accentHex: '#10B981',
     tagline: 'Team workspace seat with deep research and voice',
   },
   Midjourney: {
-    imageUrl: '/src/assets/images/card_midjourney_atelier_1797596382074.jpg',
+    imageUrl: '/images/card_midjourney_atelier_1797596382074.jpg',
     category: 'Image & Video',
     defaultRetailUsd: 60,
     accentHex: '#94A3B8',
     tagline: 'Stealth mode fast-GPU creative generation',
   },
   Cursor: {
-    imageUrl: '/src/assets/images/card_cursor_engine_1797596381039.jpg',
+    imageUrl: '/images/card_cursor_engine_1797596381039.jpg',
     category: 'Coding & IDE',
     defaultRetailUsd: 40,
     accentHex: '#38BDF8',
     tagline: 'Multi-file agentic IDE with pooled fast completions',
   },
   Perplexity: {
-    imageUrl: '/src/assets/images/card_chatgpt_studio_1797596380287.jpg',
+    imageUrl: '/images/card_chatgpt_studio_1797596380287.jpg',
     category: 'Research',
     defaultRetailUsd: 20,
     accentHex: '#14B8A6',
     tagline: 'Citation-backed Pro Search and enterprise research',
   },
   Runway: {
-    imageUrl: '/src/assets/images/card_midjourney_atelier_1797596382074.jpg',
+    imageUrl: '/images/card_midjourney_atelier_1797596382074.jpg',
     category: 'Image & Video',
     defaultRetailUsd: 76,
     accentHex: '#A1A1AA',
     tagline: 'Gen-4 cinema video credits and motion brush',
   },
   ElevenLabs: {
-    imageUrl: '/src/assets/images/card_claude_workspace_1797596382563.jpg',
+    imageUrl: '/images/card_claude_workspace_1797596382563.jpg',
     category: 'Audio & Voice',
     defaultRetailUsd: 22,
     accentHex: '#E4E4E7',
     tagline: 'Studio voice cloning and multilingual dubbing credits',
   },
   Gemini: {
-    imageUrl: '/src/assets/images/card_cursor_engine_1797596381039.jpg',
+    imageUrl: '/images/card_cursor_engine_1797596381039.jpg',
     category: 'Reasoning & Chat',
     defaultRetailUsd: 20,
     accentHex: '#10B981',

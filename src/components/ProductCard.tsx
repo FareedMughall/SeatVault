@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { MessageSquare, ShieldCheck, Star, RefreshCw } from 'lucide-react';
@@ -37,9 +39,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   return (
     <motion.article
-      whileHover={{ y: -2 }}
-      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-      className="group flex flex-col rounded-xl overflow-hidden border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#0F131F] hover:border-slate-300 dark:hover:border-white/[0.16] transition-colors duration-150"
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+      className="group flex flex-col rounded-xl overflow-hidden border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#0F131F] hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors duration-150"
     >
       {/* 4:3 Studio Visual Header */}
       <button

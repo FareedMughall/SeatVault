@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown, ShieldCheck, Star } from 'lucide-react';
 import { Review } from '../types/marketplace';
 
@@ -173,21 +176,30 @@ export const EscrowTrustSection: React.FC<EscrowTrustSectionProps> = ({
             })}
           </div>
 
-          <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl border border-slate-200/90 dark:border-white/[0.09] bg-white dark:bg-[#0F131F] flex flex-col justify-between space-y-6">
-            <div className="space-y-3">
-              <div className="font-mono-tabular text-xs text-[#0052FF] dark:text-[#6095FF]">
-                Stage {activeStep.index} of 03
-              </div>
-              <h3 className="font-display text-xl sm:text-2xl font-semibold text-slate-950 dark:text-white">
-                {activeStep.title}
-              </h3>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                {activeStep.summary}
-              </p>
-              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed pt-2 border-t border-slate-200/80 dark:border-white/[0.08]">
-                {activeStep.detail}
-              </p>
-            </div>
+          <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl border border-slate-200/90 dark:border-white/[0.09] bg-white dark:bg-[#0F131F] flex flex-col justify-between space-y-6 overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeStep.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                className="space-y-3"
+              >
+                <div className="font-mono-tabular text-xs text-[#0052FF] dark:text-[#6095FF]">
+                  Stage {activeStep.index} of 03
+                </div>
+                <h3 className="font-display text-xl sm:text-2xl font-semibold text-slate-950 dark:text-white">
+                  {activeStep.title}
+                </h3>
+                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {activeStep.summary}
+                </p>
+                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed pt-2 border-t border-slate-200/80 dark:border-white/[0.08]">
+                  {activeStep.detail}
+                </p>
+              </motion.div>
+            </AnimatePresence>
 
             <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200/80 dark:border-white/[0.08] text-xs">
               <div>
@@ -233,9 +245,14 @@ export const EscrowTrustSection: React.FC<EscrowTrustSectionProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {displayedReviews.map((rev) => (
-            <div
+          {displayedReviews.map((rev, idx) => (
+            <motion.div
               key={rev.id}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              whileHover={{ y: -3 }}
+              transition={{ duration: 0.35, delay: idx * 0.07, ease: [0.16, 1, 0.3, 1] }}
               className="p-5 rounded-xl border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#0F131F] flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
@@ -259,7 +276,7 @@ export const EscrowTrustSection: React.FC<EscrowTrustSectionProps> = ({
                   <div className="text-slate-500 dark:text-slate-400">{rev.role}</div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
@@ -293,11 +310,21 @@ export const EscrowTrustSection: React.FC<EscrowTrustSectionProps> = ({
                     }`}
                   />
                 </button>
-                {isOpen && (
-                  <div className="px-5 pb-4 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {item.a}
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-5 pb-4 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                        {item.a}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}

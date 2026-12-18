@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { X, ShieldCheck, Gift, DollarSign } from 'lucide-react';
 import { ListingType, PlatformName, SupportedCurrency } from '../types/marketplace';

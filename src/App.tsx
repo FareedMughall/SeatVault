@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import {
   addDoc,
@@ -53,11 +56,12 @@ import {
   PLATFORM_MEDIA,
 } from './lib/catalog';
 import { getTranslations, LANGUAGE_LABELS } from './lib/i18n';
-import { Navbar, SeatVaultLogo } from './components/Navbar';
+import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ProductCard } from './components/ProductCard';
 import { SavingsCalculator } from './components/SavingsCalculator';
 import { EscrowTrustSection } from './components/EscrowTrustSection';
+import { Footer } from './components/Footer';
 import { CreateListingModal, CreateListingPayload } from './components/CreateListingModal';
 import { ListingDetailModal } from './components/ListingDetailModal';
 import { DashboardView } from './components/DashboardView';
@@ -923,11 +927,18 @@ export default function App() {
         lang={lang}
       />
 
-      {/* Main Content Viewport */}
+      {/* Main Content Viewport with smooth animated section transitions */}
       <main className="flex-1">
-        {activeSection === 'marketplace' && (
-          <>
-            <HeroSection
+        <AnimatePresence mode="wait">
+          {activeSection === 'marketplace' && (
+            <motion.div
+              key="marketplace"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <HeroSection
               lang={lang}
               currency={currency}
               activeListingsCount={combinedListings.length}
@@ -1163,248 +1174,166 @@ export default function App() {
               onOpenCommunity={() => setActiveSection('community')}
               onOpenAlerts={() => setActiveSection('alerts')}
             />
-          </>
+          </motion.div>
         )}
 
-        {activeSection === 'dashboard' &&
-          (user ? (
-            <DashboardView
-              userProfile={userProfile}
-              orders={allOrders}
-              myListings={myListings}
-              currency={currency}
-              lang={lang}
-              isDark={isDark}
-              onRotateCredentials={handleRotateCredentials}
-              onReleaseEscrow={handleReleaseEscrow}
-              onDisputeOrder={handleDisputeOrder}
-              onRefundOrder={handleRefundOrder}
-              onOpenReview={setReviewingOrder}
-              onVerifyIdentity={handleVerifyIdentity}
-              onToggleListingStatus={handleToggleListingStatus}
-              onDeleteListing={handleDeleteListing}
-              onOpenCreateListing={() => setCreateModalOpen(true)}
-            />
-          ) : (
-            <div className="max-w-xl mx-auto px-4 pt-32 pb-20 text-center space-y-5">
-              <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950 dark:text-white">
-                Sign in to access your Escrow & Earnings Dashboard
-              </h1>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                Track active sharing periods, rotate vaulted credentials, verify your identity badge, and manage payouts.
-              </p>
-              <button
-                type="button"
-                onClick={handleSignIn}
-                className="btn-primary px-5 py-2.5 text-sm font-medium rounded-xl"
-              >
-                Sign In with Google
-              </button>
-            </div>
-          ))}
-
-        {activeSection === 'messages' &&
-          (user ? (
-            <MessagesView
-              currentUid={user.uid}
-              conversations={allConversations}
-              selectedConversationId={selectedConversationId}
-              onSelectConversation={setSelectedConversationId}
-              onSendMessage={handleSendMessage}
-              lang={lang}
-            />
-          ) : (
-            <div className="max-w-xl mx-auto px-4 pt-32 pb-20 text-center space-y-5">
-              <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950 dark:text-white">
-                Sign in to message verified buyers and sellers
-              </h1>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                Every conversation is scoped strictly to the buyer and seller participating in a seat listing.
-              </p>
-              <button
-                type="button"
-                onClick={handleSignIn}
-                className="btn-primary px-5 py-2.5 text-sm font-medium rounded-xl"
-              >
-                Sign In with Google
-              </button>
-            </div>
-          ))}
-
-        {activeSection === 'alerts' && (
-          <PriceAlertsView
-            alerts={priceAlerts}
-            listings={combinedListings}
-            currency={currency}
-            lang={lang}
-            isAuthenticated={Boolean(user)}
-            onCreateAlert={handleCreateAlert}
-            onToggleAlert={handleToggleAlert}
-            onDeleteAlert={handleDeleteAlert}
-            onRequireSignIn={handleSignIn}
-            onJumpToMarketplace={(plat) => {
-              setPlatformFilter(plat);
-              setActiveSection('marketplace');
-            }}
-          />
-        )}
-
-        {activeSection === 'community' && (
-          <CommunityForumView
-            posts={forumPosts}
-            isAuthenticated={Boolean(user)}
-            lang={lang}
-            onCreatePost={handleCreatePost}
-            onUpvotePost={handleUpvotePost}
-            onCreateReply={handleCreateReply}
-            onRequireSignIn={handleSignIn}
-          />
-        )}
-      </main>
-
-      {/* Clean Unified Footer with Global Navigation & Preferences */}
-      <footer className="border-t border-slate-200/80 dark:border-white/[0.07] bg-white/80 dark:bg-[#0A0E17] py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="flex items-center gap-2.5">
-              <SeatVaultLogo className="w-6 h-6" />
-              <span className="font-display text-sm font-semibold tracking-tight text-slate-950 dark:text-white">
-                Seat<span className="text-[#0052FF] dark:text-[#669DFF]">Vault</span>
-              </span>
-              <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
-                ·
-              </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                Global AI Subscription Exchange · Escrow Protected
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-5 text-xs text-slate-600 dark:text-slate-400">
-              <button
-                type="button"
-                onClick={() => setActiveSection('marketplace')}
-                className="hover:text-[#0052FF] dark:hover:text-[#669DFF] transition-colors"
-              >
-                {t.navMarketplace}
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveSection('dashboard')}
-                className="hover:text-[#0052FF] dark:hover:text-[#669DFF] transition-colors"
-              >
-                {t.navDashboard}
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveSection('messages')}
-                className="hover:text-[#0052FF] dark:hover:text-[#669DFF] transition-colors"
-              >
-                {t.navMessages}
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveSection('alerts')}
-                className="hover:text-[#0052FF] dark:hover:text-[#669DFF] transition-colors"
-              >
-                {t.navAlerts}
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveSection('community')}
-                className="hover:text-[#0052FF] dark:hover:text-[#669DFF] transition-colors"
-              >
-                {t.navCommunity}
-              </button>
-            </div>
-          </div>
-
-          <div className="pt-5 border-t border-slate-200/70 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-            <div className="flex items-center gap-3">
-              {user ? (
-                <>
-                  <span className="text-slate-700 dark:text-slate-300 font-medium">
-                    {userProfile?.displayName || user.displayName}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    className="inline-flex items-center gap-1 hover:text-slate-950 dark:hover:text-white transition-colors"
-                  >
-                    <LogOut className="w-3 h-3" />
-                    <span>{t.signOut}</span>
-                  </button>
-                </>
-              ) : (
+        {activeSection === 'dashboard' && (
+          <motion.div
+            key="dashboard"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {user ? (
+              <DashboardView
+                userProfile={userProfile}
+                orders={allOrders}
+                myListings={myListings}
+                currency={currency}
+                lang={lang}
+                isDark={isDark}
+                onRotateCredentials={handleRotateCredentials}
+                onReleaseEscrow={handleReleaseEscrow}
+                onDisputeOrder={handleDisputeOrder}
+                onRefundOrder={handleRefundOrder}
+                onOpenReview={setReviewingOrder}
+                onVerifyIdentity={handleVerifyIdentity}
+                onToggleListingStatus={handleToggleListingStatus}
+                onDeleteListing={handleDeleteListing}
+                onOpenCreateListing={() => setCreateModalOpen(true)}
+              />
+            ) : (
+              <div className="max-w-xl mx-auto px-4 pt-32 pb-20 text-center space-y-5">
+                <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950 dark:text-white">
+                  Sign in to access your Escrow & Earnings Dashboard
+                </h1>
+                <p className="text-sm text-slate-600 dark:text-slate-400">
+                  Track active sharing periods, rotate vaulted credentials, verify your identity badge, and manage payouts.
+                </p>
                 <button
                   type="button"
                   onClick={handleSignIn}
-                  className="hover:text-[#0052FF] dark:hover:text-[#669DFF] transition-colors font-medium"
+                  className="btn-primary px-5 py-2.5 text-sm font-medium rounded-lg"
                 >
-                  {t.signInCta}
+                  Sign In with Google
                 </button>
-              )}
-            </div>
+              </div>
+            )}
+          </motion.div>
+        )}
 
-            <div className="flex items-center gap-3">
-              <label className="inline-flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5" />
-                <select
-                  aria-label="Footer Language"
-                  value={lang}
-                  onChange={(e) => setLang(e.target.value as SupportedLang)}
-                  className="bg-transparent text-slate-700 dark:text-slate-300 font-medium focus:outline-none cursor-pointer"
+        {activeSection === 'messages' && (
+          <motion.div
+            key="messages"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {user ? (
+              <MessagesView
+                currentUid={user.uid}
+                conversations={allConversations}
+                selectedConversationId={selectedConversationId}
+                onSelectConversation={setSelectedConversationId}
+                onSendMessage={handleSendMessage}
+                lang={lang}
+              />
+            ) : (
+              <div className="max-w-xl mx-auto px-4 pt-32 pb-20 text-center space-y-5">
+                <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950 dark:text-white">
+                  Sign in to message verified buyers and sellers
+                </h1>
+                <p className="text-sm text-slate-600 dark:text-slate-400">
+                  Every conversation is scoped strictly to the buyer and seller participating in a seat listing.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleSignIn}
+                  className="btn-primary px-5 py-2.5 text-sm font-medium rounded-lg"
                 >
-                  {(Object.keys(LANGUAGE_LABELS) as SupportedLang[]).map((code) => (
-                    <option
-                      key={code}
-                      value={code}
-                      className="bg-white dark:bg-[#0F131F] text-slate-900 dark:text-slate-100"
-                    >
-                      {LANGUAGE_LABELS[code].native}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  Sign In with Google
+                </button>
+              </div>
+            )}
+          </motion.div>
+        )}
 
-              <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
-                /
-              </span>
+        {activeSection === 'alerts' && (
+          <motion.div
+            key="alerts"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <PriceAlertsView
+              alerts={priceAlerts}
+              listings={combinedListings}
+              currency={currency}
+              lang={lang}
+              isAuthenticated={Boolean(user)}
+              onCreateAlert={handleCreateAlert}
+              onToggleAlert={handleToggleAlert}
+              onDeleteAlert={handleDeleteAlert}
+              onRequireSignIn={handleSignIn}
+              onJumpToMarketplace={(plat) => {
+                setPlatformFilter(plat);
+                setActiveSection('marketplace');
+              }}
+            />
+          </motion.div>
+        )}
 
-              <select
-                aria-label="Footer Currency"
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
-                className="bg-transparent font-mono-tabular text-slate-700 dark:text-slate-300 font-medium focus:outline-none cursor-pointer"
-              >
-                {(['USD', 'EUR', 'GBP', 'JPY', 'AED'] as SupportedCurrency[]).map((c) => (
-                  <option
-                    key={c}
-                    value={c}
-                    className="bg-white dark:bg-[#0F131F] text-slate-900 dark:text-slate-100"
-                  >
-                    {c}
-                  </option>
-                ))}
-              </select>
+        {activeSection === 'community' && (
+          <motion.div
+            key="community"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <CommunityForumView
+              posts={forumPosts}
+              isAuthenticated={Boolean(user)}
+              lang={lang}
+              onCreatePost={handleCreatePost}
+              onUpvotePost={handleUpvotePost}
+              onCreateReply={handleCreateReply}
+              onRequireSignIn={handleSignIn}
+            />
+          </motion.div>
+        )}
+        </AnimatePresence>
+      </main>
 
-              <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
-                /
-              </span>
-
-              <button
-                type="button"
-                onClick={() => setIsDark((prev) => !prev)}
-                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300 hover:text-[#0052FF] dark:hover:text-[#669DFF] transition-colors whitespace-nowrap"
-              >
-                {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-                <span>{isDark ? 'Light' : 'Dark'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </footer>
+      {/* Rich Multi-Column Animated Footer */}
+      <Footer
+        lang={lang}
+        currency={currency}
+        isDark={isDark}
+        isAuthenticated={Boolean(user)}
+        userDisplayName={userProfile?.displayName || user?.displayName}
+        onSelectSection={(sec) => {
+          setActiveSection(sec);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onFilterPlatform={(plat, freeOnly) => {
+          setActiveSection('marketplace');
+          setPlatformFilter(plat);
+          setTypeFilter(freeOnly ? 'free_gift' : 'all');
+          setTimeout(() => {
+            catalogRef.current?.scrollIntoView({ behavior: 'smooth' });
+          }, 80);
+        }}
+        onPrimaryAction={handlePrimaryHeaderAction}
+        onSignIn={() => void handleSignIn()}
+        onSignOut={() => void handleSignOut()}
+        onChangeLang={setLang}
+        onChangeCurrency={setCurrency}
+        onToggleTheme={() => setIsDark((prev) => !prev)}
+      />
 
       {/* Modals */}
       <CreateListingModal
@@ -1431,29 +1360,36 @@ export default function App() {
         onSubmit={handleSubmitReview}
       />
 
-      {/* Non-intrusive Action Feedback Toast */}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 max-w-sm rounded-xl border border-slate-200 dark:border-white/[0.12] bg-white dark:bg-[#0F131F] px-4 py-3 flex items-center gap-3 text-xs text-slate-900 dark:text-slate-100"
-        >
-          <CheckCircle2
-            className={`w-4 h-4 shrink-0 ${
-              toast.tone === 'error' ? 'text-red-500' : 'text-[#0052FF] dark:text-[#669DFF]'
-            }`}
-          />
-          <span className="flex-1 leading-snug">{toast.text}</span>
-          <button
-            type="button"
-            onClick={() => setToast(null)}
-            aria-label="Dismiss notification"
-            className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+      {/* Animated Non-intrusive Action Feedback Toast */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key={toast.id}
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 14, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-5 right-5 z-50 max-w-sm rounded-lg border border-slate-200 dark:border-white/[0.12] bg-white dark:bg-[#0F131F] px-4 py-3 flex items-center gap-3 text-xs text-slate-900 dark:text-slate-100"
           >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
+            <CheckCircle2
+              className={`w-4 h-4 shrink-0 ${
+                toast.tone === 'error' ? 'text-red-500' : 'text-[#0052FF] dark:text-[#669DFF]'
+              }`}
+            />
+            <span className="flex-1 leading-snug">{toast.text}</span>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              aria-label="Dismiss notification"
+              className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

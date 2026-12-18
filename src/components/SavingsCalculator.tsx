@@ -1,4 +1,7 @@
+'use client';
+
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import { ArrowRight, Check } from 'lucide-react';
 import { PlatformName, SupportedCurrency } from '../types/marketplace';
 import { formatMoney } from '../lib/i18n';
@@ -71,7 +74,13 @@ export const SavingsCalculator: React.FC<SavingsCalculatorProps> = ({
   return (
     <section className="border-t border-slate-200/80 dark:border-white/[0.07] py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start"
+        >
           {/* Left Interactive Selector */}
           <div className="lg:col-span-7 space-y-6">
             <div className="space-y-2">
@@ -86,30 +95,37 @@ export const SavingsCalculator: React.FC<SavingsCalculatorProps> = ({
               </p>
             </div>
 
-            {/* Buyer vs Seller Toggle */}
+            {/* Buyer vs Seller Spring Toggle */}
             <div className="inline-flex items-center p-1 rounded-lg bg-slate-100 dark:bg-[#111624] border border-slate-200/80 dark:border-white/[0.08]">
-              <button
-                type="button"
-                onClick={() => setMode('buyer')}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  mode === 'buyer'
-                    ? 'bg-[#0052FF] text-white'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
-                }`}
-              >
-                I want to join seats
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('seller')}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                  mode === 'seller'
-                    ? 'bg-[#0052FF] text-white'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
-                }`}
-              >
-                I have spare seats to share
-              </button>
+              {(
+                [
+                  { id: 'buyer', label: 'I want to join seats' },
+                  { id: 'seller', label: 'I have spare seats to share' },
+                ] as const
+              ).map((tab) => {
+                const active = mode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setMode(tab.id)}
+                    className={`relative z-10 px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                      active
+                        ? 'text-white'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="calc-mode-pill"
+                        transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                        className="absolute inset-0 -z-10 rounded-md bg-[#0052FF]"
+                      />
+                    )}
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Selectable AI Tools Grid */}
@@ -117,9 +133,11 @@ export const SavingsCalculator: React.FC<SavingsCalculatorProps> = ({
               {TOOLS.map((tool) => {
                 const isSelected = selected.includes(tool.platform);
                 return (
-                  <button
+                  <motion.button
                     key={tool.platform}
                     type="button"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => toggleTool(tool.platform)}
                     className={`p-3.5 rounded-xl border text-left transition-colors ${
                       isSelected
@@ -132,7 +150,7 @@ export const SavingsCalculator: React.FC<SavingsCalculatorProps> = ({
                         {tool.platform}
                       </span>
                       <span
-                        className={`w-4 h-4 rounded flex items-center justify-center border ${
+                        className={`w-4 h-4 rounded flex items-center justify-center border transition-colors ${
                           isSelected
                             ? 'bg-[#0052FF] border-[#0052FF] text-white'
                             : 'border-slate-300 dark:border-slate-600'
@@ -147,13 +165,17 @@ export const SavingsCalculator: React.FC<SavingsCalculatorProps> = ({
                         {formatMoney(tool.retailMonthlyUsd, currency)}
                       </span>
                     </div>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
 
             {mode === 'seller' && (
-              <div className="pt-1 space-y-2 max-w-md">
+              <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="pt-1 space-y-2 max-w-md"
+              >
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-600 dark:text-slate-400">
                     Unused seats shared per subscription
@@ -170,7 +192,7 @@ export const SavingsCalculator: React.FC<SavingsCalculatorProps> = ({
                   onChange={(e) => setSpareSeats(Number(e.target.value))}
                   className="w-full accent-[#0052FF] cursor-pointer"
                 />
-              </div>
+              </motion.div>
             )}
           </div>
 
@@ -182,12 +204,18 @@ export const SavingsCalculator: React.FC<SavingsCalculatorProps> = ({
                   ? 'Estimated Annual Savings'
                   : 'Estimated Annual Seat Payout'}
               </div>
-              <div className="font-mono-tabular text-3xl sm:text-4xl font-semibold text-[#0052FF] dark:text-[#6095FF]">
+              <motion.div
+                key={`${mode}-${totals.annualSaved}-${totals.sellerAnnualEarned}-${currency}`}
+                initial={{ opacity: 0.4, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                className="font-mono-tabular text-3xl sm:text-4xl font-semibold text-[#0052FF] dark:text-[#6095FF]"
+              >
                 {formatMoney(
                   mode === 'buyer' ? totals.annualSaved : totals.sellerAnnualEarned,
                   currency
                 )}
-              </div>
+              </motion.div>
               <div className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400">
                 {formatMoney(
                   mode === 'buyer' ? totals.monthlySaved : totals.sellerMonthlyEarned,
@@ -247,7 +275,7 @@ export const SavingsCalculator: React.FC<SavingsCalculatorProps> = ({
               )}
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

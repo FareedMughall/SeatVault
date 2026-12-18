@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { Bell, Plus, Trash2, CheckCircle2 } from 'lucide-react';
 import {

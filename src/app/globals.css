@@ -3,9 +3,9 @@
 
 @layer base {
   :root {
-    --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-display: var(--font-outfit), 'Outfit', system-ui, -apple-system, sans-serif;
+    --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
 
   html {
@@ -78,6 +78,19 @@
     background-color: rgba(30, 38, 56, 0.88);
     border-color: rgba(148, 163, 184, 0.36);
   }
+}
+
+@keyframes ribbon-drift {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.015);
+  }
+}
+
+.animate-ribbon-drift {
+  animation: ribbon-drift 12s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

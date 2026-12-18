@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { RefreshCw, ShieldCheck, Gift, Lock } from 'lucide-react';
 import { generateMaskedVaultToken } from '../lib/catalog';
 import { SupportedCurrency, SupportedLang } from '../types/marketplace';
@@ -42,11 +44,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Subtle ambient header top glow so glassy navbar blends organically */}
         <div className="absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_55%_100%_at_50%_0%,rgba(0,82,255,0.07),transparent_70%)] dark:bg-[radial-gradient(ellipse_55%_100%_at_50%_0%,rgba(0,82,255,0.16),transparent_72%)]" />
 
-        {/* Crisp Vector Sweeping Ribbon Streams */}
+        {/* Crisp Vector Sweeping Ribbon Streams with subtle ambient drift */}
         <svg
           viewBox="0 0 1440 820"
           preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full opacity-95 dark:opacity-75"
+          className="absolute inset-0 w-full h-full opacity-95 dark:opacity-75 animate-ribbon-drift"
         >
           <defs>
             <linearGradient id="svRibbonL" x1="0%" y1="0%" x2="100%" y2="85%">
@@ -114,12 +116,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Main Centered Hero Content (padded cleanly for fixed glassy header) */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-14 sm:pt-36 sm:pb-16 flex flex-col items-center text-center">
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-3xl mx-auto space-y-6"
         >
-          <h1
+          <motion.h1
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
             className="font-display font-semibold tracking-[-0.03em] text-slate-950 dark:text-white leading-[1.08]"
             style={{
               fontSize: 'clamp(2.45rem, 5.2vw, 4.25rem)',
@@ -133,154 +138,204 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 {t.heroLine2Accent}
               </span>
             </span>
-          </h1>
+          </motion.h1>
 
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300/90 leading-relaxed max-w-xl mx-auto">
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+            className="text-base sm:text-lg text-slate-600 dark:text-slate-300/90 leading-relaxed max-w-xl mx-auto"
+          >
             {t.heroSubtitle}
-          </p>
+          </motion.p>
 
           {/* Clean Flat Zero-Shadow Dual Action Buttons */}
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-            <button
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="pt-2 flex flex-wrap items-center justify-center gap-3"
+          >
+            <motion.button
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.98 }}
               type="button"
               onClick={onExploreClick}
               className="btn-primary px-6 py-3 text-sm sm:text-[15px] font-semibold rounded-lg whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#080B12]"
             >
               {t.heroBrowseCta}
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.98 }}
               type="button"
               onClick={onListOrGiftClick}
               className="btn-secondary px-6 py-3 text-sm sm:text-[15px] font-semibold rounded-lg whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0052FF] focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#080B12]"
             >
               {t.heroSellOrGiftCta}
-            </button>
-          </div>
+            </motion.button>
+          </motion.div>
         </motion.div>
 
         {/* Interactive Vault Seat Preview Card */}
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-12 sm:mt-14 w-full max-w-2xl rounded-2xl border border-slate-200/90 dark:border-white/[0.1] bg-white/86 dark:bg-[#0F131F]/84 backdrop-blur-xl p-4 sm:p-5 text-left"
+          initial={{ opacity: 0, y: 24, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.52, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          className="mt-12 sm:mt-14 w-full max-w-2xl rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white/86 dark:bg-[#0F131F]/84 backdrop-blur-xl p-4 sm:p-5 text-left"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-200/80 dark:border-white/[0.08]">
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100/90 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08]">
-              <button
-                type="button"
-                onClick={() => setPreviewMode('escrow')}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  previewMode === 'escrow'
-                    ? 'bg-[#0052FF] text-white'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
-                }`}
-              >
-                Paid Escrow Seat
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreviewMode('gift')}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  previewMode === 'gift'
-                    ? 'bg-[#0052FF] text-white'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
-                }`}
-              >
-                Free Community Gift
-              </button>
+            <div className="relative inline-flex items-center gap-1 p-1 rounded-lg bg-slate-100/90 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08]">
+              {(
+                [
+                  { id: 'escrow', label: 'Paid Escrow Seat' },
+                  { id: 'gift', label: 'Free Community Gift' },
+                ] as const
+              ).map((tab) => {
+                const active = previewMode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setPreviewMode(tab.id)}
+                    className={`relative z-10 px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                      active
+                        ? 'text-white'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="hero-preview-mode-pill"
+                        transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                        className="absolute inset-0 -z-10 rounded-md bg-[#0052FF]"
+                      />
+                    )}
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
 
-            <button
+            <motion.button
+              whileTap={{ scale: 0.96 }}
               type="button"
               onClick={handleSimulateRotation}
               className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-[#0052FF] dark:text-[#6095FF]" />
+              <motion.span
+                key={rotationTick}
+                initial={{ rotate: -180 }}
+                animate={{ rotate: 0 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="inline-flex"
+              >
+                <RefreshCw className="w-3.5 h-3.5 text-[#0052FF] dark:text-[#6095FF]" />
+              </motion.span>
               <span>Rotate Vault Token</span>
-            </button>
+            </motion.button>
           </div>
 
-          <div className="pt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
-                <span className="font-medium text-slate-800 dark:text-slate-200">
-                  {previewMode === 'escrow' ? 'Claude Max 5x' : 'Cursor Business'}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  ID Verified Seller
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono-tabular">
-                  {previewMode === 'escrow' ? 'Rotates every 24h' : '14d free pass'}
-                </span>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={previewMode}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="pt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            >
+              <div className="space-y-1">
+                <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
+                  <span className="font-medium text-slate-800 dark:text-slate-200">
+                    {previewMode === 'escrow' ? 'Claude Max 5x' : 'Cursor Business'}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    ID Verified Seller
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono-tabular">
+                    {previewMode === 'escrow' ? 'Rotates every 24h' : '14d free pass'}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tabular text-slate-600 dark:text-slate-300">
+                  {previewMode === 'escrow' ? (
+                    <Lock className="w-3.5 h-3.5 text-[#0052FF] dark:text-[#6095FF] shrink-0" />
+                  ) : (
+                    <Gift className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  )}
+                  <span className="text-slate-500 dark:text-slate-400">
+                    Token #{rotationTick}:
+                  </span>
+                  <motion.span
+                    key={sampleToken}
+                    initial={{ opacity: 0.3, y: -3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="font-medium text-slate-950 dark:text-slate-100"
+                  >
+                    {sampleToken}
+                  </motion.span>
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tabular text-slate-600 dark:text-slate-300">
-                {previewMode === 'escrow' ? (
-                  <Lock className="w-3.5 h-3.5 text-[#0052FF] dark:text-[#6095FF] shrink-0" />
-                ) : (
-                  <Gift className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                )}
-                <span className="text-slate-500 dark:text-slate-400">
-                  Token #{rotationTick}:
-                </span>
-                <span className="font-medium text-slate-950 dark:text-slate-100">
-                  {sampleToken}
-                </span>
-              </div>
-            </div>
 
-            <div className="sm:text-right shrink-0">
-              <div className="font-mono-tabular text-xl font-semibold text-slate-950 dark:text-white">
-                {previewMode === 'escrow' ? formatMoney(24, currency) : 'Free ($0)'}
+              <div className="sm:text-right shrink-0">
+                <div className="font-mono-tabular text-xl font-semibold text-slate-950 dark:text-white">
+                  {previewMode === 'escrow' ? formatMoney(24, currency) : 'Free ($0)'}
+                </div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 font-mono-tabular">
+                  {previewMode === 'escrow'
+                    ? `Retail ${formatMoney(100, currency)} · Save 76%`
+                    : '0% platform fee'}
+                </div>
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 font-mono-tabular">
-                {previewMode === 'escrow'
-                  ? `Retail ${formatMoney(100, currency)} · Save 76%`
-                  : '0% platform fee'}
-              </div>
-            </div>
-          </div>
+            </motion.div>
+          </AnimatePresence>
         </motion.div>
 
-        {/* Full-Width 4-Column Proof Strip */}
-        <div className="mt-12 pt-8 border-t border-slate-200/80 dark:border-white/[0.08] w-full grid grid-cols-2 lg:grid-cols-4 gap-6 text-left">
-          <div className="space-y-1">
-            <div className="font-mono-tabular text-2xl font-semibold text-slate-950 dark:text-white">
-              100%
-            </div>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              {t.statEscrow}
-            </p>
-          </div>
-          <div className="space-y-1">
-            <div className="font-mono-tabular text-2xl font-semibold text-slate-950 dark:text-white">
-              6h – 168h
-            </div>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              {t.statRotation}
-            </p>
-          </div>
-          <div className="space-y-1">
-            <div className="font-mono-tabular text-2xl font-semibold text-slate-950 dark:text-white">
-              {activeListingsCount} live
-            </div>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              {t.statVerified}
-            </p>
-          </div>
-          <div className="space-y-1">
-            <div className="font-mono-tabular text-2xl font-semibold text-[#0052FF] dark:text-[#6095FF]">
-              {freeGiftsCount} free
-            </div>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              {t.statFreeGifting}
-            </p>
-          </div>
-        </div>
+        {/* Full-Width 4-Column Staggered Proof Strip */}
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.25 }}
+          variants={{
+            hidden: {},
+            visible: { transition: { staggerChildren: 0.08 } },
+          }}
+          className="mt-12 pt-8 border-t border-slate-200/80 dark:border-white/[0.08] w-full grid grid-cols-2 lg:grid-cols-4 gap-6 text-left"
+        >
+          {[
+            { value: '100%', label: t.statEscrow, accent: false },
+            { value: '6h – 168h', label: t.statRotation, accent: false },
+            { value: `${activeListingsCount} live`, label: t.statVerified, accent: false },
+            { value: `${freeGiftsCount} free`, label: t.statFreeGifting, accent: true },
+          ].map((stat) => (
+            <motion.div
+              key={stat.label}
+              variants={{
+                hidden: { opacity: 0, y: 12 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } },
+              }}
+              className="space-y-1"
+            >
+              <div
+                className={`font-mono-tabular text-2xl font-semibold ${
+                  stat.accent
+                    ? 'text-[#0052FF] dark:text-[#6095FF]'
+                    : 'text-slate-950 dark:text-white'
+                }`}
+              >
+                {stat.value}
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                {stat.label}
+              </p>
+            </motion.div>
+          ))}
+        </motion.div>
       </div>
     </section>
   );

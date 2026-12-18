@@ -1,8 +1,19 @@
+# Dependencies
 node_modules/
-build/
+
+# Next.js build output
+.next/
+out/
 dist/
-coverage/
-.DS_Store
+
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+
+# Logs & OS artifacts
 *.log
-.env*
-!.env.example
+*.tsbuildinfo
+.aistudio/
+.DS_Store
+Thumbs.db
