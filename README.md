@@ -111,7 +111,7 @@ SeatVault enforces strict ownership and field-level integrity in `firestore.rule
 ### Prerequisites
 
 - **Node.js** `20+`
-- A configured Firebase project with **Authentication (Google Provider)** and **Cloud Firestore** enabled (`firebase-applet-config.json`).
+- A configured Firebase project with **Authentication (Google Provider)** and **Cloud Firestore** enabled.
 
 ### Installation & Local Development
 
@@ -119,7 +119,7 @@ SeatVault enforces strict ownership and field-level integrity in `firestore.rule
 # 1. Install dependencies
 npm install
 
-# 2. Copy environment variables template
+# 2. Configure Firebase environment variables (or copy firebase-applet-config.example.json to firebase-applet-config.json)
 cp .env.example .env.local
 
 # 3. Start the Next.js development server on port 3000

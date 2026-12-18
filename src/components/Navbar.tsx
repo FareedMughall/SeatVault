@@ -65,9 +65,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <motion.header
-      initial={{ opacity: 0, y: -12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ y: -8 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
       className="fixed top-3 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none"
     >
       <div className="max-w-5xl mx-auto pointer-events-auto">

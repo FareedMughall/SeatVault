@@ -77,12 +77,9 @@ interface ToastMessage {
 }
 
 export default function App() {
-  // Theme, Language & Currency State
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    const saved = window.localStorage.getItem('seatvault_theme');
-    return saved ? saved === 'dark' : true;
-  });
+  // Theme, Language & Currency State (SSR-safe default, hydrated from localStorage)
+  const [isDark, setIsDark] = useState<boolean>(true);
+  const [themeHydrated, setThemeHydrated] = useState<boolean>(false);
   const [lang, setLang] = useState<SupportedLang>('en');
   const [currency, setCurrency] = useState<SupportedCurrency>('USD');
 
@@ -122,8 +119,17 @@ export default function App() {
     }, 4200);
   };
 
-  // Sync dark mode class on <html>
+  // Hydrate & sync dark mode class on <html>
   useEffect(() => {
+    const saved = window.localStorage.getItem('seatvault_theme');
+    if (saved) {
+      setIsDark(saved === 'dark');
+    }
+    setThemeHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!themeHydrated) return;
     const root = document.documentElement;
     if (isDark) {
       root.classList.add('dark');
@@ -132,7 +138,7 @@ export default function App() {
       root.classList.remove('dark');
       window.localStorage.setItem('seatvault_theme', 'light');
     }
-  }, [isDark]);
+  }, [isDark, themeHydrated]);
 
   // Sync lang + RTL/LTR direction + SEO canonical URL & dynamic title
   useEffect(() => {
@@ -247,7 +253,7 @@ export default function App() {
           }))
         );
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'listings')
+      (err) => console.warn('Public listings listener error:', err)
     );
 
     const forumQuery = query(
@@ -265,12 +271,13 @@ export default function App() {
         docs.sort((a, b) => (b.upvotes || 0) - (a.upvotes || 0));
         setForumPosts(docs);
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'forumPosts')
+      (err) => console.warn('Public forum listener error:', err)
     );
 
     const reviewsQuery = query(
       collection(db, 'reviews'),
       where('rating', '>=', 1),
+      where('rating', '<=', 5),
       limit(30)
     );
     const unsubReviews = onSnapshot(
@@ -283,7 +290,7 @@ export default function App() {
           }))
         );
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'reviews')
+      (err) => console.warn('Public reviews listener error:', err)
     );
 
     return () => {
@@ -929,7 +936,7 @@ export default function App() {
 
       {/* Main Content Viewport with smooth animated section transitions */}
       <main className="flex-1">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           {activeSection === 'marketplace' && (
             <motion.div
               key="marketplace"

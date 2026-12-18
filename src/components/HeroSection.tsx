@@ -116,15 +116,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Main Centered Hero Content (padded cleanly for fixed glassy header) */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-14 sm:pt-36 sm:pb-16 flex flex-col items-center text-center">
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ y: 12 }}
+          animate={{ y: 0 }}
+          transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
           className="max-w-3xl mx-auto space-y-6"
         >
           <motion.h1
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ y: 10 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.45, delay: 0.03, ease: [0.16, 1, 0.3, 1] }}
             className="font-display font-semibold tracking-[-0.03em] text-slate-950 dark:text-white leading-[1.08]"
             style={{
               fontSize: 'clamp(2.45rem, 5.2vw, 4.25rem)',
@@ -141,9 +141,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ y: 8 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.4, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="text-base sm:text-lg text-slate-600 dark:text-slate-300/90 leading-relaxed max-w-xl mx-auto"
           >
             {t.heroSubtitle}
@@ -151,9 +151,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Clean Flat Zero-Shadow Dual Action Buttons */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ y: 8 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.4, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
             className="pt-2 flex flex-wrap items-center justify-center gap-3"
           >
             <motion.button
@@ -180,9 +180,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
         {/* Interactive Vault Seat Preview Card */}
         <motion.div
-          initial={{ opacity: 0, y: 24, scale: 0.985 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.52, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ y: 14, scale: 0.99 }}
+          animate={{ y: 0, scale: 1 }}
+          transition={{ duration: 0.45, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
           className="mt-12 sm:mt-14 w-full max-w-2xl rounded-xl border border-slate-200/90 dark:border-white/[0.1] bg-white/86 dark:bg-[#0F131F]/84 backdrop-blur-xl p-4 sm:p-5 text-left"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-slate-200/80 dark:border-white/[0.08]">
@@ -300,10 +300,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <motion.div
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: 0.25 }}
+          viewport={{ once: true, amount: 'some' }}
           variants={{
             hidden: {},
-            visible: { transition: { staggerChildren: 0.08 } },
+            visible: { transition: { staggerChildren: 0.06 } },
           }}
           className="mt-12 pt-8 border-t border-slate-200/80 dark:border-white/[0.08] w-full grid grid-cols-2 lg:grid-cols-4 gap-6 text-left"
         >
@@ -316,8 +316,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <motion.div
               key={stat.label}
               variants={{
-                hidden: { opacity: 0, y: 12 },
-                visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } },
+                hidden: { y: 10 },
+                visible: { y: 0, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } },
               }}
               className="space-y-1"
             >
