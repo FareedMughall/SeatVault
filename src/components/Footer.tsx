@@ -20,6 +20,7 @@ import {
 } from '../types/marketplace';
 import { getTranslations, LANGUAGE_LABELS } from '../lib/i18n';
 import { SeatVaultLogo } from './Navbar';
+import { KineticReveal, MagneticWrap } from './MotionPrimitives';
 
 interface FooterProps {
   lang: SupportedLang;
@@ -90,14 +91,16 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={onPrimaryAction}
-              className="btn-primary px-5 py-2.5 text-sm font-medium rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
-            >
-              <span>{isAuthenticated ? t.listSlotCta : t.heroSellOrGiftCta}</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
+            <MagneticWrap>
+              <button
+                type="button"
+                onClick={onPrimaryAction}
+                className="btn-primary px-5 py-2.5 text-sm font-medium rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <span>{isAuthenticated ? t.listSlotCta : t.heroSellOrGiftCta}</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
+            </MagneticWrap>
             <button
               type="button"
               onClick={() => onFilterPlatform('All', true)}
@@ -108,10 +111,10 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
         </motion.div>
 
-        {/* Structured 4-Column Directory */}
+        {/* Structured 4-Column Directory with Staggered Kinetic Reveals */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Col 1: Brand & Protocol Commitments */}
-          <div className="lg:col-span-4 space-y-4">
+          <KineticReveal delay={0.04} className="lg:col-span-4 space-y-4">
             <button
               type="button"
               onClick={() => onSelectSection('marketplace')}
@@ -139,10 +142,10 @@ export const Footer: React.FC<FooterProps> = ({
                 <span>ID-verified badges &amp; order-bound member ratings</span>
               </div>
             </div>
-          </div>
+          </KineticReveal>
 
           {/* Col 2: Marketplace Quick Filters */}
-          <div className="lg:col-span-2 space-y-3.5">
+          <KineticReveal delay={0.09} className="lg:col-span-2 space-y-3.5">
             <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-slate-200">
               AI Platforms
             </h3>
@@ -159,10 +162,10 @@ export const Footer: React.FC<FooterProps> = ({
                 </li>
               ))}
             </ul>
-          </div>
+          </KineticReveal>
 
           {/* Col 3: Workspace Navigation */}
-          <div className="lg:col-span-3 space-y-3.5">
+          <KineticReveal delay={0.14} className="lg:col-span-3 space-y-3.5">
             <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-slate-200">
               Workspace
             </h3>
@@ -213,10 +216,10 @@ export const Footer: React.FC<FooterProps> = ({
                 </button>
               </li>
             </ul>
-          </div>
+          </KineticReveal>
 
           {/* Col 4: Regional Preferences & Account Panel */}
-          <div className="lg:col-span-3 space-y-3.5">
+          <KineticReveal delay={0.19} className="lg:col-span-3 space-y-3.5">
             <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-slate-200">
               Region &amp; Display
             </h3>
@@ -303,7 +306,7 @@ export const Footer: React.FC<FooterProps> = ({
                 )}
               </div>
             </div>
-          </div>
+          </KineticReveal>
         </div>
 
         {/* Bottom Copyright & Protocol Strip */}

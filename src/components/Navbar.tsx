@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { AppSection, SupportedLang } from '../types/marketplace';
 import { getTranslations } from '../lib/i18n';
+import { ScrollProgressRail } from './MotionPrimitives';
 
 interface NavbarProps {
   activeSection: AppSection;
@@ -71,7 +72,8 @@ export const Navbar: React.FC<NavbarProps> = ({
       className="fixed top-3 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none"
     >
       <div className="max-w-5xl mx-auto pointer-events-auto">
-        <div className="h-12 px-3.5 sm:px-4 rounded-lg border border-slate-200/80 dark:border-white/[0.09] bg-white/75 dark:bg-[#0D111C]/72 backdrop-blur-xl flex items-center justify-between gap-8 transition-colors">
+        <div className="relative overflow-hidden h-12 px-3.5 sm:px-4 rounded-lg border border-slate-200/80 dark:border-white/[0.09] bg-white/75 dark:bg-[#0D111C]/72 backdrop-blur-xl flex items-center justify-between gap-8 transition-colors">
+          <ScrollProgressRail className="absolute inset-x-0 bottom-0" />
           {/* Zone 1: Clean Geometric Vault Emblem + Single-line Wordmark */}
           <button
             type="button"
@@ -108,7 +110,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       layoutId="seatvault-nav-underline"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-[11px] h-[2px] rounded-full bg-[#0052FF] dark:bg-[#6095FF]"
+                      className="absolute inset-x-0 -bottom-[9px] h-[2px] rounded-full bg-[#0052FF] dark:bg-[#6095FF]"
                     />
                   )}
                 </button>

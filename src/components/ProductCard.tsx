@@ -6,6 +6,7 @@ import { MessageSquare, ShieldCheck, Star, RefreshCw } from 'lucide-react';
 import { Listing, SupportedCurrency, SupportedLang } from '../types/marketplace';
 import { PLATFORM_MEDIA } from '../lib/catalog';
 import { formatMoney, getTranslations } from '../lib/i18n';
+import { TiltSurface3D } from './MotionPrimitives';
 
 interface ProductCardProps {
   listing: Listing;
@@ -38,14 +39,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       : 0;
 
   return (
-    <motion.article
+    <motion.div
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-      className="group flex flex-col rounded-xl overflow-hidden border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#0F131F] hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors duration-150"
+      transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+      className="h-full"
     >
+      <TiltSurface3D maxTilt={3.2} className="rounded-xl">
+        <article className="group h-full flex flex-col rounded-xl overflow-hidden border border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#0F131F] hover:border-slate-300 dark:hover:border-white/[0.18] transition-colors duration-150">
       {/* 4:3 Studio Visual Header */}
       <button
         type="button"
@@ -180,6 +182,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </div>
         </div>
       </div>
-    </motion.article>
+        </article>
+      </TiltSurface3D>
+    </motion.div>
   );
 };

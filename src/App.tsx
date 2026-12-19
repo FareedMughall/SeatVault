@@ -1078,20 +1078,30 @@ export default function App() {
                         { id: 'sell', label: t.filterBuy },
                         { id: 'free_gift', label: t.filterFreeGift },
                       ] as const
-                    ).map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setTypeFilter(tab.id)}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
-                          typeFilter === tab.id
-                            ? 'bg-white dark:bg-white/[0.1] text-slate-950 dark:text-white'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
+                    ).map((tab) => {
+                      const active = typeFilter === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setTypeFilter(tab.id)}
+                          className={`relative z-10 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                            active
+                              ? 'text-slate-950 dark:text-white'
+                              : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+                          }`}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="marketplace-type-indicator"
+                              transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                              className="absolute inset-0 -z-10 rounded-lg bg-white dark:bg-white/[0.1]"
+                            />
+                          )}
+                          {tab.label}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -1165,9 +1175,10 @@ export default function App() {
               )}
             </section>
 
-            {/* Interactive AI Stack Savings & Seller Earnings Calculator */}
+            {/* Interactive 3D AI Stack Savings & Seller Earnings Observatory */}
             <SavingsCalculator
               currency={currency}
+              isDark={isDark}
               onStartSelling={handlePrimaryHeaderAction}
               onBrowseFiltered={(plat) => {
                 setPlatformFilter(plat);
@@ -1175,9 +1186,10 @@ export default function App() {
               }}
             />
 
-            {/* Interactive Escrow Protocol, Verified Reviews & FAQ */}
+            {/* Interactive 3D Security Architecture Vault, Verified Reviews & FAQ */}
             <EscrowTrustSection
               reviews={reviews}
+              isDark={isDark}
               onOpenCommunity={() => setActiveSection('community')}
               onOpenAlerts={() => setActiveSection('alerts')}
             />
